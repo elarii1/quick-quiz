@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quick Quiz - Modo Rápido (Oscuro)</title>
+  <style>
+    :root{
+      --bg:#0b0b0d;
+      --card:#0f1113;
+      --muted:#9aa4a8;
+      --accent:#19d67a; /* verde */
+      --danger:#ff5364; /* rojo */
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#070708 0%, #0b0b0d 100%);
+      color:#e6eef0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .wrap{width:100%;max-width:920px}
+    .card{
+      background:linear-gradient(180deg,var(--card), rgba(255,255,255,0.02));
+      border-radius:14px;
+      padding:22px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:8px;background:linear-gradient(135deg,#091014 0%, #112026 100%);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-size:18px;border:1px solid rgba(255,255,255,0.03)}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .meta{display:flex;gap:10px;align-items:center}
+    .pill{background:var(--glass);padding:8px 12px;border-radius:999px;font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,0.02)}
+
+    .game-area{display:grid;grid-template-columns:1fr 260px;gap:18px}
+    .main{padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border-radius:10px}
+    .side{padding:18px;background:var(--glass-2);border-radius:10px;min-height:200px}
+
+    .question-box{min-height:120px;display:flex;align-items:center;justify-content:center}
+    .question{font-size:20px;text-align:center;line-height:1.3}
+
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+    .btn{padding:12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.03);cursor:pointer;color:#e8f7ef;font-weight:600}
+    .btn:hover{transform:translateY(-2px);transition:all .12s}
+    .btn.correct{background:linear-gradient(90deg, rgba(25,214,122,0.14), rgba(25,214,122,0.06));box-shadow:0 6px 18px rgba(25,214,122,0.08);border-color:rgba(25,214,122,0.18);color:var(--accent)}
+    .btn.wrong{background:linear-gradient(90deg, rgba(255,83,100,0.06), rgba(255,83,100,0.03));box-shadow:0 6px 18px rgba(255,83,100,0.06);border-color:rgba(255,83,100,0.14);color:var(--danger)}
+
+    .timer{display:flex;align-items:center;gap:8px}
+    .time-circle{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:4px solid rgba(255,255,255,0.03);font-weight:700}
+    .score{font-size:28px}
+
+    .start-screen{text-align:center;padding:36px}
+    .start-screen .big{font-size:28px;margin-bottom:8px}
+    .start-screen p{color:var(--muted);margin:0 0 18px}
+    .start-btn{background:linear-gradient(90deg,#19d67a,#12b06a);color:#00110a;padding:12px 20px;border-radius:10px;border:none;font-weight:800;cursor:pointer}
+
+    .small{font-size:13px;color:var(--muted)}
+    .muted{color:var(--muted)}
+
+    .adbox{margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.03);color:var(--muted);text-align:center}
+
+    footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+
+    @media(max-width:880px){
+      .game-area{grid-template-columns:1fr;}
+      .side{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <div class="brand">
+          <div class="logo">QZ</div>
+          <div>
+            <h1>Quick Quiz — Modo Rápido</h1>
+            <p class="lead">Música • Fútbol • Tecnología • Cultura — Responde rápido o se reinicia</p>
+          </div>
+        </div>
+        <div class="meta">
+          <div class="pill">Tiempo por pregunta: <strong>10s</strong></div>
+          <div class="pill">Modo: <strong>Supervivencia</strong></div>
+        </div>
+      </header>
+
+      <div class="game-area">
+        <div class="main card-inner">
+
+          <div id="startScreen" class="start-screen">
+            <div class="big">Preparado para el desafío?</div>
+            <p>Modo rápido: 10 segundos por pregunta. Si fallás, volvés a empezar.</p>
+            <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
+              <button id="startBtn" class="start-btn">Comenzar</button>
+            </div>
+            <p class="small" style="margin-top:14px">Mejor puntaje: <span id="bestDisplay">0</span></p>
+          </div>
+
+          <div id="gameScreen" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="score">Puntaje: <span id="score">0</span></div>
+              <div class="timer">
+                <div class="time-circle" id="timeCircle">10</div>
+              </div>
+            </div>
+
+            <div class="question-box">
+              <div>
+                <div class="question" id="questionText">Pregunta aparecerá aquí</div>
+              </div>
+            </div>
+
+            <div class="answers" id="answers"></div>
+          </div>
+
+          <div id="gameOverScreen" style="display:none;text-align:center;padding:18px">
+            <h2 id="gameOverTitle">¡Game Over!</h2>
+            <p class="muted">Tu puntaje: <strong id="finalScore">0</strong></p>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+              <button id="tryAgain" class="start-btn">Volver a Intentar</button>
+              <button id="shareBtn" class="btn">Compartir</button>
+            </div>
+            <p class="small" style="margin-top:12px">Mejor puntaje: <span id="bestDisplay2">0</span></p>
+          </div>
+
+        </div>
+
+        <aside class="side">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <div style="font-size:13px;color:var(--muted)">Categorías</div>
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+                <div class="pill">Música</div>
+                <div class="pill">Fútbol</div>
+                <div class="pill">Tecnología</div>
+                <div class="pill">Cultura</div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:13px;color:var(--muted)">Instrucciones</div>
+              <p class="small">Tendrás <strong>10 segundos</strong> para responder cada pregunta. Responde rápido para sumar puntos. Si fallás o se acaba el tiempo, el juego se reinicia.</p>
+            </div>
+
+            <div>
+              <div style="font-size:13px;color:var(--muted)">Mejor puntaje</div>
+              <div style="font-size:22px;font-weight:800;margin-top:6px;color:var(--accent)" id="bestScore">0</div>
+            </div>
+
+            <div class="adbox" id="adbox">
+              <!-- AQUI PEGÁ TU CÓDIGO DE ADSTERRA O ANUNCIOS -->
+              <div style="font-size:13px;color:var(--muted)">ESPACIO PARA ANUNCIO<br><small>Pega tu código de Adsterra aquí</small></div>
+            </div>
+
+            <div style="margin-top:6px;font-size:12px;color:var(--muted);">
+              <div>Consejo: Compartí el juego en redes para atraer más jugadores y aumentar tus ingresos por anuncios.</div>
+            </div>
+
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        Diseñado por vos • Quick Quiz • Modo oscuro
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Preguntas mixtas (Música, Fútbol, Tecnología, Cultura)
+    const QUESTIONS = [
+      {q: '¿Quién es conocido como el "Rey del Pop"?', a:['Elton John','Michael Jackson','Prince','Madonna'], correct:1},
+      {q: '¿Qué selección ganó la Copa Mundial FIFA 2018?', a:['Brasil','Alemania','Francia','Argentina'], correct:2},
+      {q: '¿Qué empresa creó el microprocesador "Ryzen"?', a:['Intel','NVIDIA','AMD','Qualcomm'], correct:2},
+      {q: '¿En qué país nació el tango?', a:['España','Argentina','México','Chile'], correct:1},
+      {q: '¿Qué banda lanzó el álbum "Abbey Road"?', a:['Pink Floyd','The Beatles','Queen','The Rolling Stones'], correct:1},
+      {q: '¿Qué jugador tiene más goles en la historia de los mundiales (hasta 2022)?', a:['Pelé','Ronaldo Nazário','Miroslav Klose','Lionel Messi'], correct:2},
+      {q: '¿Qué significa "HTTP" en la web?', a:['HyperText Transfer Protocol','High Transfer Text Protocol','Hyperlinks Transfer Protocol','Home Transfer Text Protocol'], correct:0},
+      {q: '¿Quién pintó "La persistencia de la memoria"?', a:['Pablo Picasso','Salvador Dalí','Frida Kahlo','Diego Rivera'], correct:1},
+      {q: '¿Qué artista lanzó la canción "Shape of You"?', a:['Ed Sheeran','Bruno Mars','Shawn Mendes','Sam Smith'], correct:0},
+      {q: '¿Cuál es el club con más Champions League hasta 2023?', a:['FC Barcelona','AC Milan','Real Madrid','Bayern Munich'], correct:2},
+      {q: '¿Qué lenguaje se usa principalmente para desarrollar páginas web en el lado del cliente?', a:['Python','JavaScript','C++','Java'], correct:1},
+      {q: '¿En qué año se lanzó el primer iPhone?', a:['2005','2007','2009','2010'], correct:1},
+      {q: '¿Quién compuso la Novena Sinfonía ("Oda a la Alegría")?', a:['Mozart','Beethoven','Bach','Chopin'], correct:1},
+      {q: '¿Qué equipo ganó la Copa América 2021?', a:['Brasil','Argentina','Chile','Uruguay'], correct:1},
+      {q: '¿Qué tecnología permite crear bloques en una cadena distribuida?', a:['Machine Learning','Blockchain','Cloud Computing','IoT'], correct:1},
+      {q: '¿Cuál es la capital de Japón?', a:['Kioto','Osaka','Tokio','Hiroshima'], correct:2},
+      {q: '¿Qué rapero lanzó el álbum "The Marshall Mathers LP"?', a:['Jay-Z','Eminem','Drake','Kendrick Lamar'], correct:1},
+      {q: '¿Cuál es la máxima competición de clubes en Europa?', a:['La Liga','Premier League','Serie A','UEFA Champions League'], correct:3},
+      {q: '¿Qué empresa desarrolló el sistema operativo Android?', a:['Apple','Google','Microsoft','Samsung'], correct:1},
+      {q: '¿Qué festival es famoso en Argentina por la música folklórica y el folclore?', a:['Cosquín','Lollapalooza','Rock in Rio','Festival Nacional de Música'], correct:0}
+    ];
+
+    // Estado del juego
+    let score = 0;
+    let best = Number(localStorage.getItem('qq-best') || 0);
+    let currentQuestion = null;
+    let timer = 10;
+    let timerInterval = null;
+
+    // DOM
+    const startScreen = document.getElementById('startScreen');
+    const startBtn = document.getElementById('startBtn');
+    const gameScreen = document.getElementById('gameScreen');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const tryAgain = document.getElementById('tryAgain');
+    const shareBtn = document.getElementById('shareBtn');
+    const questionText = document.getElementById('questionText');
+    const answersEl = document.getElementById('answers');
+    const scoreEl = document.getElementById('score');
+    const timeCircle = document.getElementById('timeCircle');
+    const bestDisplay = document.getElementById('bestDisplay');
+    const bestDisplay2 = document.getElementById('bestDisplay2');
+    const bestScore = document.getElementById('bestScore');
+    const finalScore = document.getElementById('finalScore');
+
+    bestDisplay.textContent = best;
+    bestDisplay2.textContent = best;
+    bestScore.textContent = best;
+
+    // Audio usando Web Audio API (tono corto)
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioCtx ? new AudioCtx() : null;
+    function playTone(freq, duration=0.08, type='sine'){
+      if(!audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.value = 0.06;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      setTimeout(()=>{try{o.stop()}catch(e){}}, duration*1000 + 20);
+    }
+
+    function correctSound(){ playTone(880,0.12,'sine'); }
+    function wrongSound(){ playTone(180,0.2,'sawtooth'); playTone(120,0.2,'sine'); }
+
+    function shuffle(arr){
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+    }
+
+    function pickQuestion(){
+      // random from QUESTIONS
+      const idx = Math.floor(Math.random()*QUESTIONS.length);
+      const q = JSON.parse(JSON.stringify(QUESTIONS[idx]));
+      // shuffle answers but keep index
+      const original = q.a.slice();
+      const correctAnswer = q.correct;
+      const combined = q.a.map((t,i)=>({t,i}));
+      shuffle(combined);
+      q.a = combined.map(x=>x.t);
+      q.correct = combined.findIndex(x=>x.i===correctAnswer);
+      return q;
+    }
+
+    function startGame(){
+      score = 0;
+      scoreEl.textContent = score;
+      startScreen.style.display='none';
+      gameOverScreen.style.display='none';
+      gameScreen.style.display='block';
+      nextQuestion();
+    }
+
+    function endGame(){
+      // stop timer
+      clearInterval(timerInterval);
+      finalScore.textContent = score;
+      if(score>best){ best = score; localStorage.setItem('qq-best', best); }
+      bestDisplay.textContent = best;
+      bestDisplay2.textContent = best;
+      bestScore.textContent = best;
+      gameScreen.style.display='none';
+      gameOverScreen.style.display='block';
+      // small vibration if supported
+      try{ if(navigator.vibrate) navigator.vibrate(150); }catch(e){}
+    }
+
+    function renderQuestion(q){
+      questionText.textContent = q.q;
+      answersEl.innerHTML='';
+      q.a.forEach((opt,i)=>{
+        const b = document.createElement('button');
+        b.className='btn';
+        b.textContent = opt;
+        b.onclick = ()=>handleAnswer(i,q);
+        answersEl.appendChild(b);
+      });
+    }
+
+    function handleAnswer(index, q){
+      // stop timer while showing result
+      clearInterval(timerInterval);
+      // disable buttons
+      Array.from(answersEl.children).forEach((btn,i)=>btn.disabled=true);
+      if(index===q.correct){
+        // correct
+        score++;
+        scoreEl.textContent = score;
+        answersEl.children[index].classList.add('correct');
+        correctSound();
+        setTimeout(()=>{
+          nextQuestion();
+        }, 650);
+      } else {
+        // wrong
+        answersEl.children[index].classList.add('wrong');
+        // show correct
+        if(answersEl.children[q.correct]) answersEl.children[q.correct].classList.add('correct');
+        wrongSound();
+        setTimeout(()=>{
+          endGame();
+        }, 700);
+      }
+    }
+
+    function nextQuestion(){
+      // pick and render
+      currentQuestion = pickQuestion();
+      renderQuestion(currentQuestion);
+      resetTimer();
+    }
+
+    function resetTimer(){
+      timer = 10;
+      timeCircle.textContent = timer;
+      // visual countdown (simple)
+      clearInterval(timerInterval);
+      timerInterval = setInterval(()=>{
+        timer--;
+        timeCircle.textContent = timer;
+        if(timer<=3){
+          // small pulse or warning
+          timeCircle.style.borderColor = 'rgba(255,83,100,0.12)';
+        } else {
+          timeCircle.style.borderColor = 'rgba(255,255,255,0.03)';
+        }
+        if(timer<=0){
+          clearInterval(timerInterval);
+          // mark as wrong
+          // highlight correct
+          Array.from(answersEl.children).forEach((btn,i)=>{btn.disabled=true; if(i===currentQuestion.correct) btn.classList.add('correct');});
+          wrongSound();
+          setTimeout(()=>endGame(),700);
+        }
+      },1000);
+    }
+
+    // Events
+    startBtn.addEventListener('click', ()=>{
+      // resume audio context if needed
+      try{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+      startGame();
+    });
+
+    tryAgain.addEventListener('click', ()=>{
+      // resume audio context if needed
+      try{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+      startGame();
+    });
+
+    shareBtn.addEventListener('click', ()=>{
+      const text = `Estoy jugando Quick Quiz - Modo Rápido. ¿Cuánto aguantás?`;
+      const url = location.href;
+      if(navigator.share){
+        navigator.share({title: 'Quick Quiz', text, url});
+      } else {
+        prompt('Copia y comparte este link:', url);
+      }
+    });
+
+    // initialize best
+    (function(){
+      best = Number(localStorage.getItem('qq-best') || 0);
+      bestDisplay.textContent = best;
+      bestDisplay2.textContent = best;
+      bestScore.textContent = best;
+    })();
+
+    // Optional: analytics placeholder or extra features
+    // You can pegar tu código de Adsterra dentro del div #adbox (reemplazar contenido interno)
+
+  </script>
+</body>
+</html>
